@@ -1,6 +1,7 @@
 import os, sys, math
-os.environ['SEGS'] = '/home/claude/v13/segs.json'
-os.environ['END'] = os.environ.get('END13','80')
+os.environ['SEGS'] = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'segs.json')
+N = int(os.environ.get('NUM', '13'))  # video number
+os.environ['END'] = os.environ.get('END','80')
 sys.path.insert(0, '/home/claude/v1'); sys.path.insert(0, '/home/claude/reel'); sys.path.insert(0, '/home/claude/v3')
 import cairo
 import v1
@@ -12,7 +13,7 @@ RED = (0.85, 0.3, 0.25); GREEN = (0.45, 0.75, 0.5)
 def header(ctx, idx):
     ctx.set_source_rgba(*GOLD, 0.35); ctx.set_line_width(1.5); ctx.rectangle(40, 40, W - 80, H - 80); ctx.stroke()
     text(ctx, 'ARCHSTUDIO.UZ', MX, 130, 26, 'SemiBold', tracking=6, gold=True)
-    text(ctx, "UY QURISHDAN OLDIN · 13/30", W - MX, 130, 24, 'Light', GREY, tracking=3, anchor='r')
+    text(ctx, f"UY QURISHDAN OLDIN · {N}/30", W - MX, 130, 24, 'Light', GREY, tracking=3, anchor='r')
     if 1 <= idx <= 4:
         for i in range(4):
             ctx.set_source_rgba(*GOLD, 0.9 if i <= idx - 1 else 0.2); ctx.rectangle(MX + i * 54, 190, 40, 4); ctx.fill()
@@ -182,7 +183,7 @@ GOOD = (0.45, 0.75, 0.5)
 def sc_hook(ctx, t, D, T):
     p = ease(t / 0.5)
     ctx.set_source_rgba(*GOLD, 0.15 * p); ctx.rectangle(MX - 16, 250, 380, 56); ctx.fill()
-    text(ctx, 'SERIYA · 13-QISM', MX, 260, 30, 'Bold', alpha=p, tracking=6, gold=True)
+    text(ctx, f'SERIYA · {N}-QISM', MX, 260, 30, 'Bold', alpha=p, tracking=6, gold=True)
     a = ease((t - 0.3) / 0.6); b = ease((t - 0.9) / 0.6)
     wall(ctx, 560, 400, 200, 260, 'brick', a); wall(ctx, 790, 400, 200, 260, 'gaz', b)
     text(ctx, "G'isht", 660, 680, 32, 'Bold', CREAM, alpha=a, anchor='c')
@@ -253,8 +254,8 @@ def sc_cta(ctx, t, D, T):
     text(ctx, 'ARCHSTUDIO.UZ', cx, 540 + (1 - q) * 30, 80, 'ExtraBold', alpha=q, gold=True, anchor='c', tracking=2)
     rise(ctx, 'UY QURISHDAN OLDIN', cx, 660, 30, t, 0.6, 'SemiBold', color=GREY, anchor='c', tracking=8)
     for i in range(30):
-        ctx.set_source_rgba(*GOLD, (0.95 if i < 13 else 0.22) * q); ctx.rectangle(150 + i * 26.5, 740, 18, 18); ctx.fill()
-    text(ctx, '13 / 30', cx, 785, 34, 'Medium', CREAM, alpha=q, anchor='c')
+        ctx.set_source_rgba(*GOLD, (0.95 if i < N else 0.22) * q); ctx.rectangle(150 + i * 26.5, 740, 18, 18); ctx.fill()
+    text(ctx, f'{N} / 30', cx, 785, 34, 'Medium', CREAM, alpha=q, anchor='c')
     r = ease((t - lt(15, 6)) / 0.5)
     text(ctx, 'Qaysi material? Izohda yozing', cx, 870, 42, 'Bold', alpha=r, anchor='c')
     r1 = ease((t - lt(16, 6)) / 0.5)
