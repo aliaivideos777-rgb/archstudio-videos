@@ -7,7 +7,7 @@ import cairo
 import numpy as np
 
 W, H, FPS = 1080, 1920, 30
-SERIES = "14/30"
+SERIES = None  # seriyadan tashqari qo'shimcha video; raqamli qism uchun masalan "17/30"
 GOLD = (0.83, 0.67, 0.36); GOLD_L = (0.95, 0.82, 0.52); CREAM = (0.96, 0.93, 0.86)
 GREY = (0.55, 0.53, 0.5); RED = (0.86, 0.3, 0.26); GREEN = (0.4, 0.78, 0.5)
 BG0 = (0.11, 0.095, 0.07); BG1 = (0.025, 0.022, 0.018)
@@ -258,7 +258,7 @@ def chrome(ctx, t):
     ctx.set_source_rgba(*GOLD, 0.35); ctx.set_line_width(1.5); ctx.rectangle(40, 40, W - 80, H - 80); ctx.stroke()
     lw = logo(ctx, LOGO_ICON, 88, 70, 66)
     text(ctx, 'ARCHSTUDIO.UZ', 88 + lw + 16, 114, 26, True, tracking=6, gold=True)
-    text(ctx, f"UY QURISHDAN OLDIN · {SERIES}", W - 90, 128, 20, False, GREY, 0.9, anchor='r', tracking=3)
+    text(ctx, "UY QURISHDAN OLDIN" + (f" · {SERIES}" if SERIES else ""), W - 90, 128, 20, False, GREY, 0.9, anchor='r', tracking=3)
     # progress dashes
     for i in range(4):
         on = t > [0, 16, 30, 46][i]
@@ -423,10 +423,11 @@ def frame(ctx, t):
         lh = 360; lwid = LOGO_FULL.get_width() * lh / LOGO_FULL.get_height(); zz = 0.94 + 0.06 * a
         ctx.save(); ctx.translate(540, 500); ctx.scale(zz, zz); logo(ctx, LOGO_FULL, -lwid / 2, -lh / 2 - 20, lh, a); ctx.restore()
         text(ctx, "UY QURISHDAN OLDIN", 540, 735, 26, False, GREY, a, anchor='c', tracking=7)
-        n = int(SERIES.split('/')[0])
-        for i in range(30):
-            ctx.set_source_rgba(*GOLD, a * (0.95 if i < n else 0.2)); ctx.rectangle(270 + i * 18, 780, 12, 8); ctx.fill()
-        text(ctx, SERIES.replace('/', ' / '), 540, 840, 26, True, CREAM, a, anchor='c')
+        if SERIES:
+            n = int(SERIES.split('/')[0])
+            for i in range(30):
+                ctx.set_source_rgba(*GOLD, a * (0.95 if i < n else 0.2)); ctx.rectangle(270 + i * 18, 780, 12, 8); ctx.fill()
+            text(ctx, SERIES.replace('/', ' / '), 540, 840, 26, True, CREAM, a, anchor='c')
         text(ctx, "Uchastkangiz qiyshiqmi? Izohda yozing", 540, 925, 36, True, CREAM, a, anchor='c')
         text(ctx, "Telegram: @Archstudiouz", 540, 980, 34, True,anchor='c', gold=True, alpha=a)
         kb = ease((t - 53.2) / 0.5); pul = 1 + 0.03 * math.sin(t * 5)
