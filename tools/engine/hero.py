@@ -1,5 +1,5 @@
 import sys, math
-sys.path.insert(0, '/home/claude/v1'); sys.path.insert(0, '/home/claude/reel'); sys.path.insert(0, '/home/claude/v3')
+sys.path.insert(0, '/home/claude/v1'); sys.path.insert(0, '/home/claude/reel')
 import cairo
 import v1
 from v1 import W, H, GOLD, GOLD_STOPS, CREAM, GREY, text, ease, ease_io
