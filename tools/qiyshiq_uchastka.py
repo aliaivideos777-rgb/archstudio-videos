@@ -12,6 +12,17 @@ GOLD = (0.83, 0.67, 0.36); GOLD_L = (0.95, 0.82, 0.52); CREAM = (0.96, 0.93, 0.8
 GREY = (0.55, 0.53, 0.5); RED = (0.86, 0.3, 0.26); GREEN = (0.4, 0.78, 0.5)
 BG0 = (0.11, 0.095, 0.07); BG1 = (0.025, 0.022, 0.018)
 FONT = "Montserrat"
+import os
+_ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets')
+LOGO_FULL = cairo.ImageSurface.create_from_png(os.path.join(_ASSETS, 'logo_full.png'))
+LOGO_ICON = cairo.ImageSurface.create_from_png(os.path.join(_ASSETS, 'logo_icon.png'))
+
+def logo(ctx, surf, x, y, h, alpha=1.0):
+    """paint logo PNG with its top-left at (x,y), scaled to height h. Returns drawn width."""
+    k = h / surf.get_height()
+    ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.set_source_surface(surf, 0, 0)
+    ctx.get_source().set_filter(cairo.FILTER_BEST); ctx.paint_with_alpha(alpha); ctx.restore()
+    return surf.get_width() * k
 
 # ---------------------------------------------------------------- helpers
 def clamp(x, a=0.0, b=1.0): return max(a, min(b, x))
@@ -245,7 +256,8 @@ def background(ctx):
 
 def chrome(ctx, t):
     ctx.set_source_rgba(*GOLD, 0.35); ctx.set_line_width(1.5); ctx.rectangle(40, 40, W - 80, H - 80); ctx.stroke()
-    text(ctx, 'ARCHSTUDIO.UZ', 90, 128, 26, True, tracking=6, gold=True)
+    lw = logo(ctx, LOGO_ICON, 88, 70, 66)
+    text(ctx, 'ARCHSTUDIO.UZ', 88 + lw + 16, 114, 26, True, tracking=6, gold=True)
     text(ctx, f"UY QURISHDAN OLDIN · {SERIES}", W - 90, 128, 20, False, GREY, 0.9, anchor='r', tracking=3)
     # progress dashes
     for i in range(4):
@@ -408,10 +420,8 @@ def frame(ctx, t):
     # S9 end card
     a = ease((t - 52.0) / 0.5)
     if a:
-        ctx.set_source_rgba(*GOLD, a); ctx.set_line_width(4)
-        ctx.move_to(490, 560); ctx.line_to(490, 470); ctx.arc(540, 470, 50, math.pi, 0); ctx.line_to(590, 560); ctx.stroke()
-        ctx.rectangle(460, 400, 160, 170); ctx.stroke()
-        text(ctx, "ARCHSTUDIO.UZ", 540, 680, 68, True,anchor='c', gold=True, alpha=a)
+        lh = 360; lwid = LOGO_FULL.get_width() * lh / LOGO_FULL.get_height(); zz = 0.94 + 0.06 * a
+        ctx.save(); ctx.translate(540, 500); ctx.scale(zz, zz); logo(ctx, LOGO_FULL, -lwid / 2, -lh / 2 - 20, lh, a); ctx.restore()
         text(ctx, "UY QURISHDAN OLDIN", 540, 735, 26, False, GREY, a, anchor='c', tracking=7)
         n = int(SERIES.split('/')[0])
         for i in range(30):
