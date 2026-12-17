@@ -53,9 +53,20 @@ def person(ctx, x, y, s, a, col=CREAM):
     ctx.set_source_rgba(*col, a); ctx.arc(x, y - 60 * s, 22 * s, 0, 2*math.pi); ctx.fill()
     ctx.arc(x, y + 10 * s, 45 * s, math.pi, 2 * math.pi); ctx.fill()
 
+LOGO_PNG = os.environ.get('LOGO_PNG', '/home/claude/archstudio-videos/tools/assets/logo_icon.png')
+_LOGO = cairo.ImageSurface.create_from_png(LOGO_PNG) if os.path.exists(LOGO_PNG) else None
+
 def logo(ctx, cx, top, sc, p):
-    draw_paths(ctx, [rect(cx - 100*sc, top, 200*sc, 236*sc), arch(cx - 55*sc, top + 236*sc, 110*sc, 170*sc),
-                     line((cx - 100*sc, top + 236*sc), (cx + 100*sc, top + 236*sc))], p, 4)
+    """New Archstudio.uz logo (gold square + arch + A). p: 0..1 reveal (wipe up + fade)."""
+    if p <= 0: return
+    if _LOGO is None:
+        draw_paths(ctx, [rect(cx - 100*sc, top, 200*sc, 236*sc), arch(cx - 55*sc, top + 236*sc, 110*sc, 170*sc),
+                         line((cx - 100*sc, top + 236*sc), (cx + 100*sc, top + 236*sc))], p, 4); return
+    w = 230 * sc; s = w / _LOGO.get_width(); h = _LOGO.get_height() * s
+    ctx.save(); ctx.rectangle(cx - w / 2 - 4, top + h * (1 - p) - 4, w + 8, h * p + 8); ctx.clip()
+    ctx.translate(cx - w / 2, top); ctx.scale(s, s)
+    ctx.set_source_surface(_LOGO, 0, 0); ctx.get_source().set_filter(cairo.FILTER_BEST)
+    ctx.paint_with_alpha(min(1.0, p * 1.4)); ctx.restore()
 
 
 BLUE = (0.45, 0.65, 0.85)
